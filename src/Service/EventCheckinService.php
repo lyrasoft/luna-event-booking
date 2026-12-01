@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Lyrasoft\EventBooking\Service;
 
 use Lyrasoft\EventBooking\Entity\EventAttend;
-use Lyrasoft\EventBooking\EventBookingPackage;
+use Windwalker\Core\Application\SecretKeeperInterface;
 use Windwalker\Core\Database\ORMAwareTrait;
 use Windwalker\Core\Router\Exception\RouteNotFoundException;
 use Windwalker\DI\Attributes\Service;
@@ -15,7 +15,7 @@ class EventCheckinService
 {
     use ORMAwareTrait;
 
-    public function __construct(protected EventBookingPackage $eventBooking)
+    public function __construct(protected SecretKeeperInterface $secrets)
     {
     }
 
@@ -63,17 +63,6 @@ class EventCheckinService
 
     protected function sign(string $no): string
     {
-        return hash_hmac('sha256', 'event_checkin:' . $no, $this->getSecret());
-    }
-
-    protected function getSecret(): string
-    {
-        $secret = (string) $this->eventBooking->config('checkin.secret');
-
-        if ($secret === '') {
-            throw new \LogicException('Event check-in secret is not configured. Set EVENT_BOOKING_CHECKIN_SECRET.');
-        }
-
-        return $secret;
+        return hash_hmac('sha256', $no, $this->secrets->getSecret('event_checkin'));
     }
 }

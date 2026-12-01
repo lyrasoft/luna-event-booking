@@ -57,11 +57,7 @@ WIP
 
 ### Check-in
 
-Check-in QR codes are signed with HMAC-SHA256. Set a long random secret in the environment, otherwise attendee pages that render QR codes will throw an exception.
-
-```shell
-EVENT_BOOKING_CHECKIN_SECRET=your-long-random-secret
-```
+Check-in QR codes are signed with HMAC-SHA256 using a key derived from the application secret (`APP_SECRET`). Make sure `APP_SECRET` is set in every environment. Rotating `APP_SECRET` invalidates all existing check-in QR codes, so they must be regenerated.
 
 ### Session
 
