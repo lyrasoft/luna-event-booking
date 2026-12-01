@@ -257,11 +257,7 @@ class EcpayPayment implements EventPaymentInterface
             return '0|Invalid order';
         }
 
-        $order->paymentParams->info = [
-            'BankCode' => (string) ($res['BankCode'] ?? ''),
-            'vAccount' => (string) ($res['vAccount'] ?? ''),
-            'ExpireDate' => (string) ($res['ExpireDate'] ?? ''),
-        ];
+        $order->paymentParams->info = $res;
 
         $orm->updateOne($order);
 
