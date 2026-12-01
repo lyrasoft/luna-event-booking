@@ -175,14 +175,17 @@ class EcpayPayment implements EventPaymentInterface
         }
 
         if (!in_array($order->state, [EventOrderState::UNPAID, EventOrderState::PENDING_APPROVAL], true)) {
-            if ($isSuccess && $order->state === EventOrderState::DONE) {
-                return '1|OK';
-            }
+            $orderService->transition(
+                $order,
+                null,
+                OrderHistoryType::SYSTEM,
+                $isSuccess
+                    ? '重複付款：訂單狀態為 ' . $order->state->value . '，付款成功但未變更狀態，請客服確認'
+                    : '重複付款失敗通知：訂單狀態為 ' . $order->state->value,
+                false
+            );
 
-            Logger::error('event-booking/ecpay-payment-error', 'ID: ' . $id);
-            Logger::error('event-booking/ecpay-payment-error', 'Order state not payable: ' . $order->state->value);
-
-            return '0|Order state not payable';
+            return '1|OK';
         }
 
         $params = &$order->params;
