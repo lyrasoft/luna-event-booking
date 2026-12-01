@@ -247,8 +247,7 @@ class EcpayPayment implements EventPaymentInterface
         }
 
         if (
-            $this->type !== EcpayPaymentType::ATM
-            || (string) ($res['MerchantTradeNo'] ?? '') !== (string) $order->transactionNo
+            (string) ($res['MerchantTradeNo'] ?? '') !== (string) $order->transactionNo
             || in_array($order->state, [EventOrderState::DONE, EventOrderState::CANCEL, EventOrderState::FAIL], true)
         ) {
             Logger::error('event-booking/ecpay-payment-error', 'ID: ' . $id);
