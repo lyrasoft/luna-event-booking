@@ -55,6 +55,10 @@ Add these types to `category-seeder.php`
 
 WIP
 
+### Check-in
+
+Check-in QR codes are signed with HMAC-SHA256 using a key derived from the application secret (`APP_SECRET`). Make sure `APP_SECRET` is set in every environment. Rotating `APP_SECRET` invalidates all existing check-in QR codes, so they must be regenerated.
+
 ### Session
 
 As EventBooking may need to redirect to outside Payment service to process checkout, you must disable `SameSite` cookie poilicy
