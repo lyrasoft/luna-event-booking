@@ -162,11 +162,37 @@ class EcpayPayment implements EventPaymentInterface
             return '0|No order';
         }
 
+        $isSuccess = (string) $res['RtnCode'] === '1';
+
+        if (
+            (string) ($res['MerchantTradeNo'] ?? '') !== (string) $order->transactionNo
+            || (int) ($res['TradeAmt'] ?? 0) !== (int) $order->total
+        ) {
+            Logger::error('event-booking/ecpay-payment-error', 'ID: ' . $id);
+            Logger::error('event-booking/ecpay-payment-error', 'Trade no or amount mismatch');
+
+            return '0|Trade no or amount mismatch';
+        }
+
+        if (!in_array($order->state, [EventOrderState::UNPAID, EventOrderState::PENDING_APPROVAL], true)) {
+            $orderService->transition(
+                $order,
+                null,
+                OrderHistoryType::SYSTEM,
+                $isSuccess
+                    ? '重複付款：訂單狀態為 ' . $order->state->value . '，付款成功但未變更狀態，請客服確認'
+                    : '重複付款失敗通知：訂單狀態為 ' . $order->state->value,
+                false
+            );
+
+            return '1|OK';
+        }
+
         $params = &$order->params;
         $params['payment_notify_error'] = null;
 
         try {
-            if ((string) $res['RtnCode'] === '1') {
+            if ($isSuccess) {
                 if (!$order->paidAt) {
                     $order->paidAt = 'now';
                 }
