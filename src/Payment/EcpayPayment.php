@@ -246,10 +246,7 @@ class EcpayPayment implements EventPaymentInterface
             return '0|No order';
         }
 
-        if (
-            (string) ($res['MerchantTradeNo'] ?? '') !== (string) $order->transactionNo
-            || in_array($order->state, [EventOrderState::DONE, EventOrderState::CANCEL, EventOrderState::FAIL], true)
-        ) {
+        if ((string) ($res['MerchantTradeNo'] ?? '') !== (string) $order->transactionNo) {
             Logger::error('event-booking/ecpay-payment-error', 'ID: ' . $id);
             Logger::error('event-booking/ecpay-payment-error', 'Payment info not applicable to order');
 
